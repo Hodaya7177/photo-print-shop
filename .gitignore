@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+TestResults/
+
+# Editor files
+.vs/
+.vscode/
+*.user
+
+# SQLite database files
+*.db*
+
+# The assignment PDF
+Home assignment*.pdf
