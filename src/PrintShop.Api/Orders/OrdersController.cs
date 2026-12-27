@@ -2,13 +2,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using PrintShop.Api.Data;
+using PrintShop.Api.Printing;
 
 namespace PrintShop.Api.Orders;
 
 [ApiController]
 [Route("orders")]
 [Produces("application/json")]
-public class OrdersController(PrintShopDbContext db) : ControllerBase
+public class OrdersController(PrintShopDbContext db, FaultFlag faultFlag) : ControllerBase
 {
     // SQLite's extended error code for a unique index violation (SQLITE_CONSTRAINT_UNIQUE).
     private const int SqliteUniqueViolation = 2067;
@@ -55,10 +56,10 @@ public class OrdersController(PrintShopDbContext db) : ControllerBase
             var existing = await db.Orders.AsNoTracking()
                 .Include(o => o.Photos)
                 .SingleAsync(o => o.RequestId == order.RequestId);
-            return Ok(OrderResponse.From(existing));
+            return Ok(OrderResponse.From(existing, faultFlag.IsSet));
         }
 
-        return CreatedAtAction(nameof(GetById), new { id = order.Id }, OrderResponse.From(order));
+        return CreatedAtAction(nameof(GetById), new { id = order.Id }, OrderResponse.From(order, faultFlag.IsSet));
     }
 
     /// <summary>Returns one order and its current status.</summary>
@@ -68,7 +69,7 @@ public class OrdersController(PrintShopDbContext db) : ControllerBase
     public async Task<ActionResult<OrderResponse>> GetById(int id)
     {
         var order = await FindOrder(id);
-        return order is null ? NotFound() : OrderResponse.From(order);
+        return order is null ? NotFound() : OrderResponse.From(order, faultFlag.IsSet);
     }
 
     /// <summary>Returns all orders, with an optional filter by status.</summary>
@@ -84,7 +85,7 @@ public class OrdersController(PrintShopDbContext db) : ControllerBase
             query = query.Where(o => o.Status == status);
 
         var orders = await query.OrderBy(o => o.Id).ToListAsync();
-        return orders.Select(order => OrderResponse.From(order)).ToList();
+        return orders.Select(order => OrderResponse.From(order, faultFlag.IsSet)).ToList();
     }
 
     /// <summary>Puts an order that failed because of a technical problem back in the queue.</summary>
@@ -115,7 +116,7 @@ public class OrdersController(PrintShopDbContext db) : ControllerBase
                 statusCode: StatusCodes.Status409Conflict,
                 detail: "This order cannot be retried.");
 
-        return OrderResponse.From(order);
+        return OrderResponse.From(order, faultFlag.IsSet);
     }
 
     private Task<Order?> FindOrder(int id) =>
