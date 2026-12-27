@@ -52,6 +52,7 @@ public record OrderResponse(
             order.Status,
             order.FailureReason,
             order.CanRetry,
+            //If the order is not finished and delayed because of us -> the customer will get a message. else -> nothing:
             isUnfinished && order.DelayedByFault ? DelayNotice : null,
             order.CreatedAt,
             order.StartedAt,
