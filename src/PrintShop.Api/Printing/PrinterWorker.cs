@@ -21,6 +21,7 @@ public class PrinterWorker(
     {
         var checkedForInterruptedOrder = false;
 
+        //While the service is still open, continue to handle the orders
         while (!stoppingToken.IsCancellationRequested)
         {
             try
