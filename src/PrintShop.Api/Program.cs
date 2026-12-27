@@ -1,11 +1,17 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using PrintShop.Api.Data;
+using PrintShop.Api.Printing;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<PrintShopDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("PrintShop")));
+
+builder.Services.Configure<PrinterSettings>(builder.Configuration.GetSection("Printer"));
+builder.Services.AddSingleton<IPrinter, SimulatedPrinter>();
+builder.Services.AddSingleton<FaultFlag>();
+builder.Services.AddHostedService<PrinterWorker>();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
