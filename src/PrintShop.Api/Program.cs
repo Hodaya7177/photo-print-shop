@@ -42,3 +42,6 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 
 app.Run();
+
+// Lets the tests start the service.
+public partial class Program;

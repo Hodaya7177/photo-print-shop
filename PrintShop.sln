@@ -7,6 +7,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{3633AC4D-FF2
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PrintShop.Api", "src\PrintShop.Api\PrintShop.Api.csproj", "{6AEA54D1-E25E-4A77-B3D1-2C78C5C44444}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{78192647-83F3-4571-A0A1-6FAB37F98673}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PrintShop.Tests", "tests\PrintShop.Tests\PrintShop.Tests.csproj", "{8C6403D3-6F8E-4244-BFBD-B2E6AAD60FE4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -20,8 +24,13 @@ Global
 		{6AEA54D1-E25E-4A77-B3D1-2C78C5C44444}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6AEA54D1-E25E-4A77-B3D1-2C78C5C44444}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6AEA54D1-E25E-4A77-B3D1-2C78C5C44444}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C6403D3-6F8E-4244-BFBD-B2E6AAD60FE4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C6403D3-6F8E-4244-BFBD-B2E6AAD60FE4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C6403D3-6F8E-4244-BFBD-B2E6AAD60FE4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C6403D3-6F8E-4244-BFBD-B2E6AAD60FE4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{6AEA54D1-E25E-4A77-B3D1-2C78C5C44444} = {3633AC4D-FF2E-4C53-BBE9-991C9CA3A613}
+		{8C6403D3-6F8E-4244-BFBD-B2E6AAD60FE4} = {78192647-83F3-4571-A0A1-6FAB37F98673}
 	EndGlobalSection
 EndGlobal

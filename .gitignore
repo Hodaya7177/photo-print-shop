@@ -13,3 +13,10 @@ TestResults/
 
 # The assignment PDF
 Home assignment*.pdf
+
+# React page
+node_modules/
+dist/
+
+# Local tool settings
+.claude/

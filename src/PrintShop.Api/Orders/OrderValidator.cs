@@ -2,6 +2,10 @@ namespace PrintShop.Api.Orders;
 
 public static class OrderValidator
 {
+    // We get only the file name, so we check its extension and not the content of the file.
+    private static readonly string[] ImageExtensions =
+        [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".heic", ".tiff"];
+
     // Returns all the problems in the request. An empty list means the request is valid.
     public static List<(string Field, string Message)> Validate(CreateOrderRequest request)
     {
@@ -31,6 +35,9 @@ public static class OrderValidator
 
             if (string.IsNullOrWhiteSpace(photo.FileName))
                 errors.Add(($"photos[{i}].fileName", "fileName is required."));
+            else if (!ImageExtensions.Contains(Path.GetExtension(photo.FileName), StringComparer.OrdinalIgnoreCase))
+                errors.Add(($"photos[{i}].fileName",
+                    $"{photo.FileName} is not a supported image. Use one of: {string.Join(", ", ImageExtensions)}."));
 
             if (string.IsNullOrWhiteSpace(photo.Size))
                 errors.Add(($"photos[{i}].size", "size is required."));
