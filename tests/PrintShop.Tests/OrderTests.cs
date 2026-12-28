@@ -20,18 +20,20 @@ public class OrderTests
         Assert.Equal([1, 2], await database.GetSavedCopies());
     }
 
-    [Fact]
-    public async Task Corrupted_file_fails_the_order_and_the_next_order_is_printed()
+    [Theory]
+    [InlineData("corrupted.jpg")]
+    [InlineData("corrupted.png")]
+    public async Task Corrupted_file_fails_the_order_and_the_next_order_is_printed(string fileName)
     {
         using var database = new TestDatabase();
         await using var app = new TestApp(database);
         var client = app.CreateClient();
 
-        var badOrderId = await TestApp.CreateOrder(client, "corrupted.jpg", copies: 1);
+        var badOrderId = await TestApp.CreateOrder(client, fileName, copies: 1);
         var goodOrderId = await TestApp.CreateOrder(client, "beach.jpg", copies: 1);
 
         var badOrder = await TestApp.WaitForStatus(client, badOrderId, OrderStatus.Failed);
-        Assert.Contains("corrupted.jpg", badOrder.FailureReason);
+        Assert.Contains(fileName, badOrder.FailureReason);
         Assert.False(badOrder.CanRetry);
 
         await TestApp.WaitForStatus(client, goodOrderId, OrderStatus.Ready);

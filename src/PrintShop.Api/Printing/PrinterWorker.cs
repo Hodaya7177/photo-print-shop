@@ -13,7 +13,7 @@ public class PrinterWorker(
     ILogger<PrinterWorker> logger) : BackgroundService
 {
     private const int MaxAttempts = 3;
-    private const string CorruptedFileName = "corrupted.jpg";
+    private const string CorruptedName = "corrupted";
 
     private readonly PrinterSettings _settings = options.Value;
 
@@ -108,9 +108,13 @@ public class PrinterWorker(
         await db.SaveChangesAsync();
 
         // Checked before the first copy, so a bad order is never half printed.
-        if (order.Photos.Any(p => p.FileName == CorruptedFileName))
+        // The name without the extension: corrupted.jpg and corrupted.png both fail.
+        var corruptedPhoto = order.Photos.FirstOrDefault(
+            p => Path.GetFileNameWithoutExtension(p.FileName) == CorruptedName);
+
+        if (corruptedPhoto is not null)
         {
-            order.FailureReason = $"The file {CorruptedFileName} is damaged and cannot be printed.";
+            order.FailureReason = $"The file {corruptedPhoto.FileName} is damaged and cannot be printed.";
             await FinishOrder(db, order, OrderStatus.Failed);
             return true;
         }

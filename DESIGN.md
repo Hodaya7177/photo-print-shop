@@ -62,7 +62,7 @@ Status: `Received` → `Printing` → `Ready` or `Failed`. The worker never move
 
 ## What happens when the printing of an order fails?
 
-- **Bad file.** The worker looks for `corrupted.jpg` before it prints the first copy, so a bad order is never half printed. Only the worker checks this. The API accepts the order, because `corrupted.jpg` has a valid image name, and the API does not get the file itself. The order becomes `Failed`, with a `failureReason` that the customer can see. Trying the same file again cannot help, so `canRetry` is false. The worker then takes the next order.
+- **Bad file.** The worker looks for a photo named `corrupted`, with any image extension, before it prints the first copy, so a bad order is never half printed. Only the worker checks this. The API accepts the order, because a name such as `corrupted.jpg` is a valid image name, and the API does not get the file itself. The order becomes `Failed`, with a `failureReason` that the customer can see. Trying the same file again cannot help, so `canRetry` is false. The worker then takes the next order.
 - **Unexpected error**, such as a printer or database error. The worker logs it, waits for `RetryDelay` (10 seconds by default) and tries the same order again. This gives a short fault time to pass. It continues from the first missing copy.
 - **Repeated errors.** `Attempts` counts attempts in a row that printed nothing. It goes back to 0 with every printed copy. After 3 such attempts the order becomes `Failed` with `canRetry` true, so it cannot block the queue forever. If all the copies are already printed, the order becomes `Ready`, whatever the count is.
 
