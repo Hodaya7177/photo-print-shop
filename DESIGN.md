@@ -36,7 +36,7 @@ flowchart LR
     style Service fill:#ffffff,stroke:#9ca3af,color:#111827
 ```
 
-- **Orders API** checks the request, saves the order as `Received` and answers at once. It never waits for the printer. An invalid order, for example with no photos, with `copies` of 0 or less, or with a file that is not an image (such as `notes.pdf`), gets 400 Bad Request with a clear message.
+- **Orders API** checks the request, saves the order as `Received` and answers at once. It never waits for the printer. An invalid order, for example with no photos or with `copies` of 0 or less, gets 400 Bad Request with a clear message.
 - **Printer worker** handles one order at a time: the unfinished order (`Received` or `Printing`) with the lowest `Id`. When there is no work, it waits for a short polling interval.
 - **IPrinter** prints one copy. Here it is only a delay. Tests replace it with a fake.
 - **Fault flag** remembers that the worker is failing right now. The worker sets it on an unexpected error. The worker clears it when a copy is printed, when an order becomes `Ready` or `Failed`, or when it finds no waiting orders. It is in memory because the database itself may be the problem.
@@ -62,7 +62,7 @@ Status: `Received` → `Printing` → `Ready` or `Failed`. The worker never move
 
 ## What happens when the printing of an order fails?
 
-- **Bad file.** The worker looks for a photo named `corrupted`, with any image extension, before it prints the first copy, so a bad order is never half printed. Only the worker checks this. The API accepts the order, because a name such as `corrupted.jpg` is a valid image name, and the API does not get the file itself. The order becomes `Failed`, with a `failureReason` that the customer can see. Trying the same file again cannot help, so `canRetry` is false. The worker then takes the next order.
+- **Bad file.** The worker looks for `corrupted.jpg` before it prints the first copy, so a bad order is never half printed. Only the worker checks this. The API accepts the order, because it knows only the file name and not whether the file is good. The order becomes `Failed`, with a `failureReason` that the customer can see. Trying the same file again cannot help, so `canRetry` is false. The worker then takes the next order.
 - **Unexpected error**, such as a printer or database error. The worker logs it, waits for `RetryDelay` (10 seconds by default) and tries the same order again. This gives a short fault time to pass. It continues from the first missing copy.
 - **Repeated errors.** `Attempts` counts attempts in a row that printed nothing. It goes back to 0 with every printed copy. After 3 such attempts the order becomes `Failed` with `canRetry` true, so it cannot block the queue forever. If all the copies are already printed, the order becomes `Ready`, whatever the count is.
 
