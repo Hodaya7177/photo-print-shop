@@ -43,8 +43,8 @@ public record OrderResponse(
         "We are having a technical problem that is delaying your order. " +
         "We are working on it and are sorry for the delay.";
 
-    //Static method that returns the response after the order crration request
-    public static OrderResponse From(Order order)
+    //Static method that returns the response after the order creation request
+    public static OrderResponse From(Order order, bool workerIsFailing)
     {
         var isUnfinished = order.Status is OrderStatus.Received or OrderStatus.Printing;
 
@@ -56,7 +56,7 @@ public record OrderResponse(
             order.FailureReason,
             order.CanRetry,
             //If the order is unfinished and delayed because of us -> the customer will get a message. else -> nothing
-            isUnfinished && order.DelayedByFault ? DelayNotice : null,
+            isUnfinished && (order.DelayedByFault || workerIsFailing) ? DelayNotice : null,
             order.CreatedAt,
             order.StartedAt,
             order.CompletedAt,
