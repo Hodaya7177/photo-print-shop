@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { getOrders } from './api.js'
 import Hero from './Hero.jsx'
+import HowItWorks from './HowItWorks.jsx'
 import OrderForm from './OrderForm.jsx'
 import OrderList from './OrderList.jsx'
 import OrderToast from './OrderToast.jsx'
@@ -9,10 +11,11 @@ import OrderToast from './OrderToast.jsx'
 const FILTERS = ['', 'Received', 'Printing', 'Ready', 'Failed']
 
 export default function App() {
-  const [orders, setOrders] = useState([])
+  const [list, setList] = useState(null) // { orders, filter }, or null before the first answer.
   const [filter, setFilter] = useState('')
   const [isOffline, setIsOffline] = useState(false)
   const [watched, setWatched] = useState([]) // Orders sent or retried from this page: { key, orderId }
+  const shownIds = useRef(null)
 
   // Asks the service for the orders every second, so the statuses change without a page refresh.
   // Runs again when the filter changes.
@@ -21,9 +24,16 @@ export default function App() {
 
     async function loadOrders() {
       try {
-        const result = await getOrders(filter)
+        const orders = await getOrders(filter)
         if (!isCurrent) return // An old answer, for a filter that is not selected anymore.
-        setOrders(result)
+
+        // Animate only when orders were added or removed, and not on every answer.
+        const ids = orders.map((order) => order.id).join()
+        const isSameList = shownIds.current === null || shownIds.current === ids
+        shownIds.current = ids
+
+        if (isSameList) setList({ orders, filter })
+        else animateChange(() => setList({ orders, filter }))
         setIsOffline(false)
       } catch {
         if (isCurrent) setIsOffline(true)
@@ -42,27 +52,27 @@ export default function App() {
 
   // The new key starts a new toast, also when the same order is tried again.
   function watchOrder(orderId) {
-    setWatched((list) => [
-      ...list.filter((item) => item.orderId !== orderId),
+    setWatched((items) => [
+      ...items.filter((item) => item.orderId !== orderId),
       { key: crypto.randomUUID(), orderId },
     ])
   }
 
   function closeToast(key) {
-    setWatched((list) => list.filter((item) => item.key !== key))
+    setWatched((items) => items.filter((item) => item.key !== key))
   }
 
   return (
     <div id="top">
+      {isOffline && (
+        <p className="offline" role="alert">
+          The print shop is not answering right now. Orders that were already received are safe.
+        </p>
+      )}
+
       <Hero />
 
       <main>
-        {isOffline && (
-          <p className="offline" role="alert">
-            The print shop is not answering right now. Orders that were already received are safe.
-          </p>
-        )}
-
         <section id="order" className="page-width">
           <h2>Order prints</h2>
           <OrderForm onSent={watchOrder} />
@@ -70,8 +80,8 @@ export default function App() {
 
         <section id="orders" className="orders-section">
           <div className="page-width">
-            <div className="section-header">
-              <h2>Track orders</h2>
+            <div className="section-header reveal">
+              <h2>Follow your orders</h2>
               <div className="filters" role="group" aria-label="Show orders by status">
                 {FILTERS.map((status) => (
                   <button key={status} aria-pressed={filter === status} onClick={() => setFilter(status)}>
@@ -80,9 +90,11 @@ export default function App() {
                 ))}
               </div>
             </div>
-            <OrderList orders={orders} onRetry={watchOrder} />
+            {list && <OrderList orders={list.orders} filter={list.filter} onRetry={watchOrder} />}
           </div>
         </section>
+
+        <HowItWorks />
       </main>
 
       <div className="toasts" role="status">
@@ -94,9 +106,20 @@ export default function App() {
       <footer>
         <div className="page-width">
           <strong>Photo print shop</strong>
-          <p>This is a demo. Only the file names are sent, and no real photos are printed.</p>
+          <p>Your best photos, on paper.</p>
+          <a href="#order">Order prints</a>
         </div>
       </footer>
     </div>
   )
+}
+
+// The browser compares the page before and after the update, and moves the orders smoothly.
+// flushSync makes React update the page immediately, because the browser needs the new page now.
+function animateChange(update) {
+  const wantsLessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (wantsLessMotion || !document.startViewTransition) return update()
+
+  const transition = document.startViewTransition(() => flushSync(update))
+  transition.ready.catch(() => {}) // For example, the tab is hidden. The update itself still happens.
 }

@@ -1,0 +1,488 @@
+/* The hero and "How it works". Only looks, no logic. */
+
+/* Hero */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--petrol);
+  color: #fff;
+}
+
+/* Two soft lights that move slowly behind the text. */
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 60rem;
+  height: 60rem;
+  background: radial-gradient(closest-side, #1f7a7c, transparent);
+  animation: wander 18s ease-in-out infinite alternate;
+}
+
+.hero::before {
+  top: -30rem;
+  left: -20rem;
+}
+
+.hero::after {
+  right: -18rem;
+  bottom: -36rem;
+  background: radial-gradient(closest-side, #7c6a2a, transparent);
+  animation-direction: alternate-reverse;
+}
+
+@keyframes wander {
+  to {
+    transform: translate(12rem, 6rem) scale(1.2);
+  }
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.25rem;
+}
+
+.top-bar a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.top-bar nav {
+  display: flex;
+  gap: 2rem;
+}
+
+.hero-content {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  min-height: 27rem;
+  padding-block: 1.5rem 3rem;
+}
+
+.hero-content p {
+  max-width: 34ch;
+  margin: 1.25rem 0 1.75rem;
+  color: var(--on-dark);
+  font-size: 1.1875rem;
+}
+
+.floating-prints {
+  --cm: 0.72rem;
+  position: relative;
+  height: 22rem;
+}
+
+/* The outer element moves on scroll, and the picture inside it floats all the time. */
+.float {
+  position: absolute;
+  width: calc(var(--width) * var(--cm));
+  aspect-ratio: var(--width) / var(--height);
+  rotate: var(--turn);
+}
+
+.float img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0.35rem solid #fff;
+  box-shadow: 0 1.5rem 2.5rem -1rem rgb(0 0 0 / 0.6);
+  object-fit: cover;
+  animation: float 6s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(-0.4rem);
+  }
+  to {
+    transform: translateY(0.4rem);
+  }
+}
+
+/* --scroll is how far the print moves on scroll. The front prints move more than the back ones. */
+.float.city {
+  --width: 10;
+  --height: 15;
+  --turn: 9deg;
+  --scroll: 3rem;
+  top: 0;
+  right: 4%;
+}
+
+.float.mountains {
+  --width: 20;
+  --height: 30;
+  --turn: -4deg;
+  --scroll: -2rem;
+  top: 0.5rem;
+  left: 26%;
+}
+
+.float.garden {
+  --width: 10;
+  --height: 15;
+  --turn: -11deg;
+  --scroll: -7rem;
+  bottom: 1rem;
+  left: 4%;
+}
+
+.float.beach {
+  --width: 13;
+  --height: 18;
+  --turn: 6deg;
+  --scroll: -11rem;
+  right: 8%;
+  bottom: -0.5rem;
+}
+
+.float.city img {
+  animation-duration: 8s;
+}
+
+.float.garden img {
+  animation-duration: 5s;
+}
+
+/* How it works */
+.how {
+  padding-block: 6rem;
+  background: var(--petrol);
+  color: #fff;
+}
+
+.how ol {
+  position: relative;
+  display: grid;
+  gap: 3rem;
+  margin-top: 3rem;
+}
+
+.how li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.how h3 {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  letter-spacing: -0.02em;
+}
+
+.how p {
+  max-width: 38ch;
+  color: var(--on-dark);
+  font-size: 1.125rem;
+}
+
+.step-picture {
+  position: relative;
+  height: 22rem;
+}
+
+.step-picture img {
+  position: absolute;
+  border: 0.35rem solid #fff;
+  object-fit: cover;
+  box-shadow: 0 1.25rem 2rem -0.75rem rgb(0 0 0 / 0.5);
+}
+
+.send-back,
+.send-front {
+  top: 12%;
+  left: calc(50% - 5.5rem);
+  width: 11rem;
+  aspect-ratio: 13 / 18;
+}
+
+.send-back {
+  transform: translateX(-4rem) rotate(-10deg) scale(0.85);
+}
+
+.send-front {
+  transform: translateX(2.5rem) rotate(4deg);
+}
+
+.printer {
+  position: absolute;
+  top: 10%;
+  left: calc(50% - 9rem);
+  z-index: 1;
+  width: 18rem;
+  height: 6rem;
+  border-radius: 1rem 1rem 0.4rem 0.4rem;
+  background: var(--yellow);
+}
+
+.printer::after {
+  content: '';
+  position: absolute;
+  inset: auto 2rem 0.75rem;
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--text);
+}
+
+/* Cuts the print, so it looks as if it comes out of the printer. */
+.printer-out {
+  position: absolute;
+  top: calc(10% + 5.75rem);
+  left: calc(50% - 6rem);
+  width: 12rem;
+  height: 14rem;
+  overflow: clip;
+}
+
+.printer-out img {
+  inset: 0 0.5rem auto;
+  width: 11rem;
+  height: 13rem;
+}
+
+.envelope {
+  position: absolute;
+  bottom: 8%;
+  left: calc(50% - 9rem);
+  width: 18rem;
+  height: 9rem;
+}
+
+.envelope::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+  background: #e9c98f;
+}
+
+.envelope img {
+  bottom: 3rem;
+  left: calc(50% - 4.5rem);
+  width: 9rem;
+  aspect-ratio: 13 / 18;
+  transform-origin: bottom;
+}
+
+.envelope img:nth-child(1) {
+  transform: rotate(-16deg);
+}
+
+.envelope img:nth-child(3) {
+  transform: rotate(16deg);
+}
+
+@media (max-width: 40rem) {
+  /* The big button already leads to the form, and the story is one scroll away. */
+  .top-bar nav a:first-child {
+    display: none;
+  }
+
+  .hero-content {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding-block: 1rem 2rem;
+  }
+
+  .hero-content p {
+    margin: 1rem 0 1.25rem;
+  }
+
+  .floating-prints {
+    --cm: 0.34rem;
+    height: 10.5rem;
+  }
+
+  .how li {
+    grid-template-columns: 1fr;
+  }
+
+  .step-picture {
+    height: 18rem;
+  }
+}
+
+/* Scroll animations. The browser connects them to the scroll position, so there is no JavaScript.
+   Browsers that do not support this, and people who want less motion, get the page without them. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .float {
+      animation: parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 40rem;
+    }
+
+    /* Appears while it enters the screen. */
+    .reveal {
+      animation: reveal var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+
+  /* The sticky story. The section is much taller than the screen, and its content stays in place
+     while the user scrolls through it. --how measures how far the user is in the section. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 38rem) {
+    .how {
+      height: 340vh;
+      padding: 0;
+      view-timeline: --how;
+    }
+
+    .how-stage {
+      position: sticky;
+      top: 0;
+      display: grid;
+      align-content: center;
+      height: 100vh;
+    }
+
+    .how ol {
+      gap: 2rem;
+      align-content: center;
+      min-height: 24rem;
+    }
+
+    .how li {
+      display: block;
+    }
+
+    .step-text {
+      --dim: 0.45;
+      width: 45%;
+    }
+
+    /* The three pictures are in the same place, and only one of them is visible. */
+    .step-picture {
+      --dim: 0;
+      position: absolute;
+      top: calc(50% - 11rem);
+      right: 0;
+      width: 50%;
+    }
+
+    .step-text,
+    .step-picture,
+    .printer-out img,
+    .envelope img {
+      animation: step-middle linear both;
+      animation-timeline: --how;
+    }
+
+    li:nth-child(1) > .step-text,
+    li:nth-child(1) > .step-picture {
+      animation-name: step-first;
+      animation-range: contain 0% contain 34%;
+    }
+
+    li:nth-child(2) > .step-text,
+    li:nth-child(2) > .step-picture {
+      animation-range: contain 32% contain 68%;
+    }
+
+    li:nth-child(3) > .step-text,
+    li:nth-child(3) > .step-picture {
+      animation-name: step-last;
+      animation-range: contain 66% contain 100%;
+    }
+
+    .printer-out img {
+      animation-name: come-out;
+      animation-range: contain 36% contain 60%;
+    }
+
+    .envelope img {
+      animation-name: rise;
+      animation-range: contain 68% contain 88%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (max-width: 40rem) {
+    .how ol {
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+      padding-top: 17rem;
+    }
+
+    .step-text {
+      width: 100%;
+    }
+
+    .step-picture {
+      top: 0;
+      width: 100%;
+      height: 22rem;
+      scale: 0.72;
+      transform-origin: top;
+      translate: 0 -0.75rem;
+    }
+  }
+}
+
+@keyframes parallax {
+  to {
+    translate: 0 var(--scroll);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+  }
+}
+
+@keyframes step-first {
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: var(--dim);
+  }
+}
+
+@keyframes step-middle {
+  from,
+  to {
+    opacity: var(--dim);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-last {
+  from {
+    opacity: var(--dim);
+  }
+  15%,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes come-out {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(60%);
+  }
+}

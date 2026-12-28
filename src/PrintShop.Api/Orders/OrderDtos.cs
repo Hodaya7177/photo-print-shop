@@ -40,8 +40,8 @@ public record OrderResponse(
     List<PhotoResponse> Photos)
 {
     public const string DelayNotice =
-        "We are having a technical problem that is delaying your order. " +
-        "We are working on it and are sorry for the delay.";
+        "Sorry, Something went wrong. " +
+        "We are trying to complete your order as soon ss possible.";
 
     //Static method that returns the response after the order creation request
     public static OrderResponse FromOrder(Order order, bool workerIsFailing)

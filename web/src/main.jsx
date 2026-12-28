@@ -2,5 +2,6 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/schibsted-grotesk'
 import App from './App.jsx'
 import './styles.css'
+import './story.css'
 
 createRoot(document.getElementById('root')).render(<App />)
