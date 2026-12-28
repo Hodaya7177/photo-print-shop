@@ -17,6 +17,7 @@ public static class OrderValidator
         if (string.IsNullOrWhiteSpace(request.CustomerName))
             errors.Add(("customerName", "customerName is required."));
 
+        //There are no photos in this order
         if (request.Photos is null || request.Photos.Count == 0)
         {
             errors.Add(("photos", "An order must have at least one photo."));
