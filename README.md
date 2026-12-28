@@ -16,8 +16,8 @@ Then open Swagger at http://localhost:5010/swagger. The example order is already
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /orders` | Creates an order (201). A repeated `requestId` returns the existing order (200). |
-| `GET /orders/{id}` | Returns one order. |
+| `POST /orders` | Creates an order and returns it immediately, with its id and status (201). A repeated `requestId` returns the existing order (200). |
+| `GET /orders/{id}` | Returns one order and its current status. |
 | `GET /orders?status=Ready` | Returns all orders. The status filter is optional. |
 | `POST /orders/{id}/retry` | Puts an order that failed because of a technical problem back in the queue. |
 
