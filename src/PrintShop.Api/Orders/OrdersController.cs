@@ -23,7 +23,7 @@ public class OrdersController(PrintShopDbContext db, FaultFlag faultFlag) : Cont
     {
         foreach (var (field, message) in OrderValidator.Validate(request))
             ModelState.AddModelError(field, message);
-
+        //The order containes invalid fields
         if (!ModelState.IsValid)
             return ValidationProblem(ModelState);
 
@@ -56,10 +56,10 @@ public class OrdersController(PrintShopDbContext db, FaultFlag faultFlag) : Cont
             var existing = await db.Orders.AsNoTracking()
                 .Include(o => o.Photos)
                 .SingleAsync(o => o.RequestId == order.RequestId);
-            return Ok(OrderResponse.From(existing, faultFlag.IsSet));
+            return Ok(OrderResponse.FromOrder(existing, faultFlag.IsSet));
         }
 
-        return CreatedAtAction(nameof(GetById), new { id = order.Id }, OrderResponse.From(order, faultFlag.IsSet));
+        return CreatedAtAction(nameof(GetById), new { id = order.Id }, OrderResponse.FromOrder(order, faultFlag.IsSet));
     }
 
     /// <summary>Returns one order and its current status.</summary>
@@ -69,7 +69,7 @@ public class OrdersController(PrintShopDbContext db, FaultFlag faultFlag) : Cont
     public async Task<ActionResult<OrderResponse>> GetById(int id)
     {
         var order = await FindOrder(id);
-        return order is null ? NotFound() : OrderResponse.From(order, faultFlag.IsSet);
+        return order is null ? NotFound() : OrderResponse.FromOrder(order, faultFlag.IsSet);
     }
 
     /// <summary>Returns all orders, with an optional filter by status.</summary>
@@ -85,7 +85,7 @@ public class OrdersController(PrintShopDbContext db, FaultFlag faultFlag) : Cont
             query = query.Where(o => o.Status == status);
 
         var orders = await query.OrderBy(o => o.Id).ToListAsync();
-        return orders.Select(order => OrderResponse.From(order, faultFlag.IsSet)).ToList();
+        return orders.Select(order => OrderResponse.FromOrder(order, faultFlag.IsSet)).ToList();
     }
 
     /// <summary>Puts an order that failed because of a technical problem back in the queue.</summary>
@@ -116,7 +116,7 @@ public class OrdersController(PrintShopDbContext db, FaultFlag faultFlag) : Cont
                 statusCode: StatusCodes.Status409Conflict,
                 detail: "This order cannot be retried.");
 
-        return OrderResponse.From(order, faultFlag.IsSet);
+        return OrderResponse.FromOrder(order, faultFlag.IsSet);
     }
 
     private Task<Order?> FindOrder(int id) =>

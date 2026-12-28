@@ -44,7 +44,7 @@ public record OrderResponse(
         "We are working on it and are sorry for the delay.";
 
     //Static method that returns the response after the order creation request
-    public static OrderResponse From(Order order, bool workerIsFailing)
+    public static OrderResponse FromOrder(Order order, bool workerIsFailing)
     {
         var isUnfinished = order.Status is OrderStatus.Received or OrderStatus.Printing;
 
