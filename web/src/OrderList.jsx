@@ -10,13 +10,14 @@ const STEPS = ['Received', 'Printing', 'Ready']
 // We have only file names and not real photos, so each photo gets one of these pictures.
 const PICTURES = [beach, mountains, garden, city]
 
-export default function OrderList({ orders }) {
+export default function OrderList({ orders, onRetry }) {
   const [retryError, setRetryError] = useState(null)
 
   async function handleRetry(id) {
     try {
       await retryOrder(id)
       setRetryError(null)
+      onRetry(id)
     } catch (error) {
       setRetryError(error.message)
     }

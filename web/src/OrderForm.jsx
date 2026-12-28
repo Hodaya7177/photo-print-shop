@@ -4,7 +4,7 @@ import { createOrder } from './api.js'
 const SIZES = ['10x15', '13x18', '20x30']
 const EMPTY_PHOTO = { fileName: '', size: '10x15', copies: 1 }
 
-export default function OrderForm() {
+export default function OrderForm({ onSent }) {
   const [customerName, setCustomerName] = useState('')
   const [photos, setPhotos] = useState([EMPTY_PHOTO])
   const [isSending, setIsSending] = useState(false)
@@ -37,6 +37,7 @@ export default function OrderForm() {
       requestId.current = crypto.randomUUID()
       setPhotos([EMPTY_PHOTO])
       setMessage({ text: `We received your order. Its number is ${order.id}.`, isProblem: false })
+      onSent(order.id)
     } catch (error) {
       setMessage({ text: error.message, isProblem: true })
     } finally {

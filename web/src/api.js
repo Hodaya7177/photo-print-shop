@@ -5,6 +5,11 @@ export async function getOrders(status) {
   return readResponse(response)
 }
 
+export async function getOrder(id) {
+  const response = await fetch(`/orders/${id}`)
+  return readResponse(response)
+}
+
 export async function createOrder(order) {
   const response = await fetch('/orders', {
     method: 'POST',

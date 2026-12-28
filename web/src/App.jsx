@@ -3,6 +3,7 @@ import { getOrders } from './api.js'
 import Hero from './Hero.jsx'
 import OrderForm from './OrderForm.jsx'
 import OrderList from './OrderList.jsx'
+import OrderToast from './OrderToast.jsx'
 
 // '' means all the orders.
 const FILTERS = ['', 'Received', 'Printing', 'Ready', 'Failed']
@@ -11,6 +12,7 @@ export default function App() {
   const [orders, setOrders] = useState([])
   const [filter, setFilter] = useState('')
   const [isOffline, setIsOffline] = useState(false)
+  const [watched, setWatched] = useState([]) // Orders sent or retried from this page: { key, orderId }
 
   // Asks the service for the orders every second, so the statuses change without a page refresh.
   // Runs again when the filter changes.
@@ -38,6 +40,18 @@ export default function App() {
     }
   }, [filter])
 
+  // The new key starts a new toast, also when the same order is tried again.
+  function watchOrder(orderId) {
+    setWatched((list) => [
+      ...list.filter((item) => item.orderId !== orderId),
+      { key: crypto.randomUUID(), orderId },
+    ])
+  }
+
+  function closeToast(key) {
+    setWatched((list) => list.filter((item) => item.key !== key))
+  }
+
   return (
     <div id="top">
       <Hero />
@@ -51,7 +65,7 @@ export default function App() {
 
         <section id="order" className="page-width">
           <h2>Order prints</h2>
-          <OrderForm />
+          <OrderForm onSent={watchOrder} />
         </section>
 
         <section id="orders" className="orders-section">
@@ -66,10 +80,16 @@ export default function App() {
                 ))}
               </div>
             </div>
-            <OrderList orders={orders} />
+            <OrderList orders={orders} onRetry={watchOrder} />
           </div>
         </section>
       </main>
+
+      <div className="toasts" role="status">
+        {watched.map(({ key, orderId }) => (
+          <OrderToast key={key} orderId={orderId} onClose={() => closeToast(key)} />
+        ))}
+      </div>
 
       <footer>
         <div className="page-width">
