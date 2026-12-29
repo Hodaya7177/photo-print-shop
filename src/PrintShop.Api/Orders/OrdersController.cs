@@ -59,6 +59,7 @@ public class OrdersController(PrintShopDbContext db, FaultFlag faultFlag) : Cont
             return Ok(OrderResponse.FromOrder(existing, faultFlag.IsSet));
         }
 
+        //return 201 response.
         return CreatedAtAction(nameof(GetById), new { id = order.Id }, OrderResponse.FromOrder(order, faultFlag.IsSet));
     }
 

@@ -17,6 +17,7 @@ public class PrinterWorker(
 
     private readonly PrinterSettings _settings = options.Value;
 
+    //This func manages the process of the orders while the service is on
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var checkedForInterruptedOrder = false;
@@ -26,9 +27,10 @@ public class PrinterWorker(
         {
             try
             {
-                // Once per start. It is inside the loop so that a database error here is also retried.
+                // Once per start. Check if there is an order that interrupted while printing
                 if (!checkedForInterruptedOrder)
                 {
+                    //Mark all the waiting orders as delayed
                     await MarkDelayedOrders();
                     checkedForInterruptedOrder = true;
                 }
@@ -63,8 +65,12 @@ public class PrinterWorker(
                 .ExecuteUpdateAsync(set => set.SetProperty(o => o.DelayedByFault, true));
         }
     }
-
-    // Returns false when there is no order to print.
+    /// <summary>
+    /// The func retrieve the oldest order in the queue(db), check if it has copies to print,
+    /// and attempts are less than 3, print and finish this order (status is ready)
+    /// </summary>
+    /// <param name="stoppingToken"></param>
+    /// <returns>false when there is no order to print.</returns>
     private async Task<bool> ProcessNextOrder(CancellationToken stoppingToken)
     {
         // The worker lives as long as the service, but a DbContext must be short-lived.
@@ -124,15 +130,18 @@ public class PrinterWorker(
         return true;
     }
 
+    //Review all the ordered copies, and print only those that are not yet printed.
     private async Task PrintMissingCopies(PrintShopDbContext db, Order order, CancellationToken stoppingToken)
     {
         foreach (var photo in order.Photos)
         {
             for (var copyNumber = 1; copyNumber <= photo.Copies; copyNumber++)
             {
+                //This copy is already in the printedCopies table
                 if (photo.PrintedCopies.Any(c => c.CopyNumber == copyNumber))
                     continue;
 
+                //First print, than register in the PrintedCopies table
                 await printer.PrintCopyAsync(photo, copyNumber, stoppingToken);
 
                 photo.PrintedCopies.Add(new PrintedCopy
